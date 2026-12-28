@@ -1,33 +1,22 @@
-catalogo = [
-    {
-        'autor': 'Machado de Assis',
-        'titulo': 'Pedras Tumbas',
-        'paginas': 125,
-        'quantidade': 10,
-        'aluguel': 13.50,
-        'compra': 79.90
-    },
 
-    {
-        'autor': 'Tiago Moura',
-        'titulo': 'Arte De Escapar',
-        'paginas': 350,
-        'quantidade': 5,
-        'aluguel': 25.80,
-        'compra': 99.00
-    }
-]
+#%%
+import pandas as pd
+from pathlib import Path
+caminho = Path(__file__).parent/'dados'/'dados_livros.csv'
+dados_catalogo = pd.read_csv(caminho)
+catalogo = dados_catalogo.to_dict(orient='records')
 
-    
+
+      
 def menu_principal ():
-    print('===== LIVRARIA =====')
+    print('===== MENU DA LIVRARIA =====')
     print('Digite (1) - Consultar livro')
     print('Digite (2) - Comprar livro')
     print('Digite (3) - Alugar livro')
     print('Digite (4) - Cadastrar livro')
     print('Digite (5) - Alterar livro')
     print('Digite (6) - Excluir livro')
-    print('Digite (7) - Sair')
+    print('Digite (7) - Encerrar programa')
 
 def mostrar_livro (livro):
     print(f"Autor: {livro['autor']}")
@@ -50,20 +39,14 @@ def consultar_livro():
 
                 mostrar_livro(livro)
 
-                escolha = int(input(
-                    '\nVocê deseja:\n'
-                    '(1) Comprar\n'
-                    '(2) Alugar\n'
-                    '(3) Voltar ao menu\n'
-                    'Digite uma opção: '
-                ))
-
-                escolha = confirmar_escolha(escolha)
+                escolha = confirmar_escolha()
 
                 if escolha == 1:
+                    print('OPÇÃO COMPRAR LIVRO SELECIONADA')
                     comprar_livro(livro)
 
                 elif escolha == 2:
+                    print('OPÇÃO ALUGAR LIVRO SELECIONADA') 
                     alugar_livro(livro)
 
                 elif escolha == 3:
@@ -83,17 +66,10 @@ def comprar_livro(livro=None):
             if livro_requerido == 'Sair':
                 print('Retornando ao menu anterior...')
                 return
-        
-            livro_encontrado = None
             
-            for livro_catalogo in catalogo:
-                if livro_catalogo ['titulo'] == livro_requerido:
-                    livro_encontrado = livro_catalogo
+            for livro in catalogo:
+                if livro ['titulo'] == livro_requerido:
                     break
-            
-            if livro_encontrado:
-                livro = livro_encontrado
-                break
             else:
                 print('Livro não encontrado!')
         else:
@@ -101,7 +77,7 @@ def comprar_livro(livro=None):
         
                     
         
-    print('LIVRO ENCONTRADO.')
+    print('LIVRO SELECIONADO:')
     mostrar_livro(livro)
                             
     if livro['quantidade'] <= 0:
@@ -110,9 +86,9 @@ def comprar_livro(livro=None):
         
     while True:
         try:
+            print('===== ESCOLHA UMA OPÇÃO =====')
             opcao_escolhida =int(input('(1) Comprar\n'
-                '(2) Voltar ao menu anterior:\n'
-                'ESCOLHA UMA DAS OPÇÕES: '))
+                '(2) Voltar ao menu anterior: '))
         except ValueError:
             print('INFORME UMA OPÇÃO VÁLIDA.')
             continue
@@ -123,6 +99,8 @@ def comprar_livro(livro=None):
                 print('Compra cancelada! \nVoltando ao menu anterior...')
                 break
             retirar_estoque(livro)
+            print('COMPRA REALIZADA COM SUCESSO!')
+            print(f'Estoque restante: {livro["quantidade"]} unidades(s)')
             livro = None
             break
         elif opcao_escolhida == 2:
@@ -146,24 +124,23 @@ def alugar_livro(livro=None):
             
             for livro in catalogo:
                 if livro['titulo'] == livro_requerido:
-                    livro_requerido = livro
                     break
             
             else: 
-                print('Livro inexistente em nosso catalogo')
+                print('Livro não encontrado!')
         else:
             break
                
-    print('lIVRO ENCONTRADO!')
+    print('LIVRO SELECIONADO:')
     mostrar_livro(livro)
 
     if livro['quantidade'] <= 0:
         print('Estamos sem estoque deste produto')
     while True:
         try:
+            print('===== ESCOLHA UMA OPÇÃO =====')
             opcao_escolhida =int(input('(1) Alugar\n'
-                '(2) Voltar ao menu anterior:\n'
-                'ESCOLHA UMA DAS OPÇÕES: '))
+                '(2) Voltar ao menu anterior:'))
         except ValueError:
             print('INFORME UM NÚMERO VÁLIDO.')
             continue
@@ -265,14 +242,14 @@ def alterar_livro():
                 elif alterar_parte == 5:
                     alteracao = float(input('informe o novo valor de compra: '))
                     livro ['compra'] = alteracao
-                    print('Novo valor de compra alterado com sucesso!')
+                    print('Valor de compra alterado com sucesso!')
                     print(livro)
                     
                 
                 elif alterar_parte == 6:
                     alteracao = float(input('informe o novo valor de aluguel: '))
                     livro ['aluguel'] = alteracao
-                    print('Novo valor de aluguel alterado com sucesso!')
+                    print('Valor de aluguel alterado com sucesso!')
                     print(livro)
                     
                 
@@ -303,22 +280,18 @@ def excluir_livro():
             if livro ['titulo'] == livro_requerido:
                 encontrou = True
                 print('livro encontrado!')
-                print(livro)
-                print('Você deseja excluir este livro? \n'
-                    '(1) Para excluir  \n'
-                    '(2) Para voltar ao menu anterior')
-                opcao_escolhida = int(input('Digite a opção: '))
-                if opcao_escolhida <1 or opcao_escolhida >2:
-                    print('opção inválida!')
-                    break
+                display(livro)
+                print('Você deseja excluir este livro?')
+                opcao_escolhida = confirmar_operacao()
                 
-                if opcao_escolhida == 1:
+                if opcao_escolhida:
                     catalogo.remove(livro)
                     print(f'LIVRO {livro['titulo']} REMOVIDO COM SUCESSO!')
-                    print (f'Total de livros restantes: {len(catalogo)}')
+                    print('===== LIVROS DISPONÍVEIS =====')
+                    print(pd.DataFrame(catalogo)[['autor','titulo']])
                     break
                 
-                if opcao_escolhida == 2:
+                if opcao_escolhida == False:
                     print('Retornando ao menu anterior...')
                     break
                     
@@ -328,37 +301,44 @@ def excluir_livro():
 def encerrar_programa():
     print('PROGRAMA ENCERRADO.')
 
-def confirmar_escolha(escolha):
-    while escolha < 1 or escolha > 3:
-
-        print('OPÇÃO INVÁLIDA')
-
-        escolha = int(input(
-            '(1) Comprar\n'
-            '(2) Alugar\n'
-            '(3) Voltar ao menu\n'
-            'Digite uma opção: '
-        ))
-
-    return escolha
-
-def confirmar_operacao():
+def confirmar_escolha():
+    
+     while True:
+        try:
+            print('===== ESCOLHA UMA OPÇÃO =====')
+            escolha = int(input(
+                '(1) Comprar\n'
+                '(2) Alugar\n'
+                '(3) Voltar ao menu: '    
+            ))
+        
+        except ValueError:
+            print('INFORME UM NÚMERO VÁLIDO')
+            continue
+        if escolha < 1 or escolha > 3:
+            print('INFORME UM NÚMERO VÁLIDO')
+            continue
+        else:
+            return escolha
+        
+def confirmar_operacao(Op=None):
     while True:
         try:
-            op = int(input('Confirma a operação? \n(1) - Sim \n(2) - Não: '))
+            op = int(input('CONFIRMA OPERAÇÃO? \n(1) - Sim \n(2) - Não: '))
         except ValueError:
             print('INFORME UM NÚMERO VÁLIDO')
             continue
         
         if op == 1:
-            print('Operação validada')
+            print('OPERAÇÃO CONFIRMADA')
             return True
         elif op == 2:
-            print('Operação não validada')
+            print('OPERAÇÃO NÃO CONFIRMADA')
             return False
         
         else:
             print('INFORME UM NÚMERO VÁLIDO')
+            continue
 
 def retirar_estoque(livro):
     while True:
@@ -376,16 +356,18 @@ def retirar_estoque(livro):
         
         elif qtde <= livro['quantidade']:
             livro['quantidade'] = livro['quantidade'] - qtde
-            print(f"Livro: {livro['titulo']}, atualizado com sucesso!")
+            print(f"Livro: {livro['titulo']}, estoque atualizado!")
             return
         
         else:    
             print('NÃO TEMPOS ESTA QUANTIDADE DISPONÍVEL')
             continue
-            
-    
+
 
 while True:
+    print('===== LIVROS DISPONÍVEIS =====')
+    display(pd.DataFrame(catalogo)[['autor','titulo']])
+    
     try:
         menu_principal()
         opcao = int(input('Escolha uma opção: '))
@@ -410,7 +392,7 @@ while True:
 
     elif opcao == 6:
         excluir_livro()
-
+        
     elif opcao == 7:
         encerrar_programa()
         break
@@ -418,3 +400,5 @@ while True:
     else:
         print('OPÇÃO INVÁLIDA')
 
+
+# %%

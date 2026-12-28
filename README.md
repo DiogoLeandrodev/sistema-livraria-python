@@ -21,14 +21,19 @@ Menu interativo para navegação pelo sistema.
 Tecnologias utilizadas:
 
 Python 3
+pandas
 
 Como executar:
 
-Instale o Python 3 em seu computador.
-Clone este repositório.
-Abra a pasta do projeto no VS Code ou em outro editor.
-Execute o arquivo principal:
+1. Instale o Python 3 em seu computador.
+2. Instale a biblioteca Pandas:
+
+   pip install pandas
+
+3. execute o arquivo principal:
 python main.py
+
+Obs: Os dados dos livros estão armazenados em /dados/dados_livros.csv
 
 Status do projeto
 
